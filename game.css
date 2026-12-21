@@ -36,7 +36,7 @@ body {
 }
 #supply {
   order: -1;
-  grid-template: auto minmax(0, 1fr) auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  grid-template: auto minmax(0, 1fr) auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.54fr);
   grid-template-areas: "r r" "reserve reserve" "s s" "stock waste";
   margin: 0;
   padding: 0 var(--gap) 0 0;
@@ -60,6 +60,15 @@ body {
 [data-pile="9"] { grid-area: waste; }
 [data-pile="10"] { grid-area: pair; }
 [data-pile="11"] { grid-area: stock; }
+/* Two covered edges, each .45 of a layout step. Keep the exposed card
+   the same size as the stock as the packet shrinks. */
+#supply [data-pile="9"][data-gc-spread="right"] > button {
+  --gc-slot-step: calc(.6 * var(--gc-slot-size));
+  left: calc((100% - var(--gc-slot-size)) / 2 + (var(--gc-offset) - var(--gc-units) / 2) * var(--gc-slot-stride));
+}
+#supply:not(:has([data-pile="10"]:not([hidden]))) [data-pile="9"] {
+  --gc-slot-width: calc(100cqw / 1.54);
+}
 #supply:has([data-pile="10"]:not([hidden])) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-areas: "r r r" "reserve reserve reserve" "s s s" "stock waste pair";
@@ -161,10 +170,10 @@ body {
     }
     #supply, #supply:has([data-pile="10"]:not([hidden])), #supply:not(:has([data-pile="10"]:not([hidden]))) {
       order: 1;
-      width: 25cqw;
+      width: 27cqw;
       padding: 0;
       border: 0;
-      grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+      grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1.54fr) minmax(0, 1fr);
       grid-template-areas: "reserve pair" "waste stock";
     }
     #supply span[data-copy] { display: none; }

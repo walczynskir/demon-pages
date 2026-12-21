@@ -194,20 +194,34 @@ function draw() {
     piles[PAIR].length ? 'pair' : piles[STOCK].length ? 'choose' : piles[WASTE].length ? 'again' : 'chooseCard';
   byId('instructions').textContent = text[result === 'won' ? 'win' : result === 'lost' ? 'noJumps' : prompt];
   hosts[PAIR].hidden = !piles[PAIR].length;
+  const packet = game.packets.at(-1) ?? 0;
+  const next = Math.min(3, piles[STOCK].length);
+  const amount = next ? ' × ' + next : '';
+  byId('supply').querySelector('[data-copy="stock"]').textContent = text.stock + amount;
   for (const [i, pile] of piles.entries()) {
     const column = columns.includes(i);
     const foundation = bases.includes(i);
     const stock = i === STOCK;
     const symbol = foundation ? suits[baseSuit(piles, i)] : '';
     const redeal = stock && !pile.length && !!(piles[WASTE].length + piles[PAIR].length);
-    const label = stock ? (redeal ? text.recycle : pile.length ? text.draw : text.stock) : pileName(i);
+    const label = stock ? (redeal ? text.recycle : next ? text.draw + amount : text.stock) : pileName(i);
+    const spread = i === WASTE && packet > 1 && !piles[PAIR].length;
+    const visible = stock ? [] : (column ? pile : pile.slice(-1)).map(card);
+    if (spread) visible.unshift(...Array(packet - 1).fill(null));
     GamesChestSolitaireLayout.renderPile(hosts[i], {
       kind: column ? 'tableau' : foundation ? 'foundation' : stock ? 'stock' : 'waste',
-      cards: stock ? [] : (column ? pile : pile.slice(-1)).map(card),
+      direction: spread ? 'right' : column ? 'down' : 'stack',
+      cards: visible,
       count: pile.length, label, redeal,
       showCount: (stock || i === RESERVE) && !!pile.length,
       marker: foundation ? base + symbol : '',
       bind(button, { card, top, empty, index }) {
+        if (spread && !top) {
+          button.disabled = true;
+          button.setAttribute('aria-hidden', 'true');
+          return;
+        }
+        if (spread) button.setAttribute('aria-label', label + ' × ' + packet + ' · ' + card.label);
         if (empty && foundation) {
           button.firstElementChild.dataset.gcSuit = symbol;
           button.setAttribute('aria-label', label + ' · ' + base);
@@ -296,6 +310,12 @@ function commit() {
   }
 }
 
+function packetCards() {
+  const cards = Array.from(hosts[WASTE].children);
+  if (!hosts[PAIR].hidden) cards.push(topCard(PAIR));
+  return cards;
+}
+
 // The old DOM is still present after the engine has committed the move.
 // Capture it before rendering the new state, including the reserve refill.
 function transition(from, to, mode, origins) {
@@ -303,12 +323,15 @@ function transition(from, to, mode, origins) {
   const turn = from === STOCK || to === STOCK;
   const src = source(from), dest = source(to);
   if (turn) {
-    const recycling = undo ? !game.piles[STOCK].length : !game.piles[WASTE].length;
-    const start = motion.capture(topCard(recycling ? dest : src));
+    const toStock = undo ? game.piles[STOCK].length > 0 : !game.piles[WASTE].length;
+    const starts = toStock ? packetCards().reverse().map(motion.capture) : motion.capture(topCard(STOCK));
     commit();
     lastFocus = topCard(STOCK);
     if (mode === 'move' && !defeat.open) focusCard(STOCK);
-    motion.play([{ from: start, to: topCard(recycling ? src : dest), flip: true }], mode);
+    const flights = toStock
+      ? starts.map(from => ({ from, to: topCard(STOCK), flip: true }))
+      : packetCards().map(to => ({ from: starts, to, flip: true }));
+    motion.play(flights, !toStock && !undo ? 'deal' : mode);
     return;
   }
   const n = from >= 12 ? hosts[src].children.length : to >= 12 ? game.piles[dest].length : 1;
