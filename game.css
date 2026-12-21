@@ -91,11 +91,6 @@ body {
 :is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt {
   --guide-ink: white;
 }
-#supply [data-pile="8"] [data-gc-count]::after {
-  inset: auto -4px -3px auto;
-  font-size: min(13px, .26 * var(--gc-slot-size));
-}
-#supply [data-pile="8"] .gc-pc-mark { bottom: 14%; }
 #columns .gc-solitaire-empty { opacity: .65; }
 #felt [data-pile="11"] button:enabled::before {
   content: "";

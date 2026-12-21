@@ -1,5 +1,5 @@
-const release = "0.2.1";
-const revision = "60a021951dc54d70508311d5d4beefc01a8f4974a6e9decfd4eaf0b2af876b46";
+const release = "0.3.0";
+const revision = "bdca87e099b250e517e70d092a8dc7fa1ce9363bff51543546ada0f28b9f2d2c";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
@@ -36,6 +36,18 @@ const files = [
   "vendor/games-chest-ui/contrast-control.css",
   "vendor/games-chest-ui/copper-portrait.webp",
   "vendor/games-chest-ui/copper-table.webp",
+  "vendor/games-chest-ui/court/jack-clubs.svg",
+  "vendor/games-chest-ui/court/jack-diamonds.svg",
+  "vendor/games-chest-ui/court/jack-hearts.svg",
+  "vendor/games-chest-ui/court/jack-spades.svg",
+  "vendor/games-chest-ui/court/king-clubs.svg",
+  "vendor/games-chest-ui/court/king-diamonds.svg",
+  "vendor/games-chest-ui/court/king-hearts.svg",
+  "vendor/games-chest-ui/court/king-spades.svg",
+  "vendor/games-chest-ui/court/queen-clubs.svg",
+  "vendor/games-chest-ui/court/queen-diamonds.svg",
+  "vendor/games-chest-ui/court/queen-hearts.svg",
+  "vendor/games-chest-ui/court/queen-spades.svg",
   "vendor/games-chest-ui/credits-notices.js",
   "vendor/games-chest-ui/credits-page.css",
   "vendor/games-chest-ui/credits-page.js",

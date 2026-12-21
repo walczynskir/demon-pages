@@ -390,13 +390,11 @@ export function mountSettingsDialog(dialog, {
   };
 }
 
-/** Mount before mountSettingsDialog so both descriptions use the dialog's info controls. */
+/** Only games that edit players on the board need a lock. */
 export function mountSeatSettings(dialog, { table, editor, avatarEditingText, onVisible, onLocked }) {
   const host = dialog.querySelector('[data-gc-settings-seats]');
-  const fields = [
-    ['show-avatars', 'visible', 'visibleDetail', onVisible],
-    ['lock-avatar-editing', 'label', 'detail', onLocked]
-  ];
+  const fields = [['show-avatars', 'visible', 'visibleDetail', onVisible]];
+  if (onLocked) fields.push(['lock-avatar-editing', 'label', 'detail', onLocked]);
   host.innerHTML = fields.map(([id]) => `<div class="setting-item">
     <div class="setting-row">
       <label for="${id}"><input type="checkbox" id="${id}"><span class="setting-caption">
@@ -425,7 +423,7 @@ export function mountSeatSettings(dialog, { table, editor, avatarEditingText, on
     render({ language, showAvatars = true, avatarEditingLocked = false }, players) {
       table.dataset.gcSeatStyle = showAvatars ? 'mini' : 'names';
       items[0](language, showAvatars);
-      items[1](language, avatarEditingLocked);
+      items[1]?.(language, avatarEditingLocked);
       editor.renderSettings(editors, players);
     }
   };
