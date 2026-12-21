@@ -1,0 +1,172 @@
+body {
+  margin: 0;
+  background: var(--palette-bg);
+  color: var(--palette-ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+:root[data-large-text] body { font-size: 1.125rem; }
+#help-dialog [data-gc-suit] { display: inline-block; white-space: nowrap; }
+#brand img { flex: none; border-radius: 20%; }
+.gc-game-page { --gc-page-max-width: 1090px; --gc-page-fullscreen-gap: 8px; }
+#board { background: var(--palette-paper); }
+[data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
+.gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(510px, 58vw, 650px); }
+#felt {
+  --felt-inset: clamp(9px, 1.8vmin, 18px);
+  --gap: clamp(5px, 1.2cqw, 14px);
+  border: 1px solid var(--palette-line);
+  box-shadow: inset 0 2px 9px #0002;
+}
+.gc-solitaire-panel__felt {
+  grid-template: minmax(0, 1fr) / 26% minmax(0, 1fr);
+}
+#table, #columns, #bases, #supply {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  gap: var(--gap);
+}
+#table { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 18%; }
+#columns { grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); padding: 0 var(--gap); }
+#bases {
+  grid-template: repeat(4, minmax(0, 1fr)) / minmax(0, 1fr);
+  border-left: 1px solid #ffffff55;
+  padding-left: var(--gap);
+  gap: clamp(4px, 1.6cqh, 10px);
+}
+#supply {
+  order: -1;
+  grid-template: auto minmax(0, 1fr) auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  grid-template-areas: "r r" "reserve reserve" "s s" "stock waste";
+  margin: 0;
+  padding: 0 var(--gap) 0 0;
+  border: 0;
+  border-right: 1px solid #ffffff55;
+  direction: ltr;
+  gap: 6px;
+}
+#supply span[data-copy] {
+  font: 650 .85em/1.3 system-ui, sans-serif;
+  background: var(--palette-paper);
+  color: var(--palette-ink);
+  text-align: center;
+  justify-self: center;
+  border-radius: var(--palette-control-radius);
+  padding: 1px .55em;
+}
+#supply [data-copy="reserve"] { grid-area: r; }
+#supply [data-copy="stock"] { grid-area: s; }
+[data-pile="8"] { grid-area: reserve; }
+[data-pile="9"] { grid-area: waste; }
+[data-pile="10"] { grid-area: pair; }
+[data-pile="11"] { grid-area: stock; }
+#supply:has([data-pile="10"]:not([hidden])) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: "r r r" "reserve reserve reserve" "s s s" "stock waste pair";
+}
+#felt .gc-solitaire-empty { --gc-slot-ink: var(--guide-ink, var(--palette-ink)); }
+#bases .gc-solitaire-empty {
+  font-size: calc(.37 * var(--gc-slot-size));
+  font-variant-emoji: text;
+  border: 1px dashed currentColor;
+  box-shadow: none;
+}
+#bases .gc-solitaire-empty [data-gc-suit] {
+  opacity: 1;
+  background: var(--palette-paper);
+  border-radius: .18em;
+  padding: .12em .16em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+:is([data-theme="classic"],[data-theme="navy"],[data-scenic-reward]) #felt {
+  --guide-ink: white;
+}
+#supply [data-pile="8"] [data-gc-count]::after {
+  inset: auto -4px -3px auto;
+  font-size: min(13px, .26 * var(--gc-slot-size));
+}
+#supply [data-pile="8"] .gc-pc-mark { bottom: 14%; }
+#columns .gc-solitaire-empty { opacity: .65; }
+#felt [data-pile="11"] button:enabled::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+#felt .gc-solitaire-slot.legal, #felt .gc-solitaire-slot.selected, #felt .gc-solitaire-slot:focus-visible {
+  outline: 3px solid #ffc428;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2px #332706;
+}
+#felt .gc-solitaire-slot.legal { outline-style: dashed; }
+#felt .gc-solitaire-slot:focus-visible { box-shadow: 0 0 0 2px #131c22, 0 0 0 4px white; }
+#felt .gc-solitaire-slot.selected { transform: translateY(-2px); }
+.demon-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3%; padding: 6% 9%; }
+.demon-preview .gc-solitaire-pile { min-height: 100%; }
+#log, #log-sort { max-width: 24em; margin: auto; }
+#log-sort:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+#log-order { min-height: 44px; font: inherit; background: var(--palette-paper); color: var(--palette-ink); }
+#log { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
+#log [aria-current] { background: var(--palette-wash); font-weight: bold; }
+
+.gc-solitaire-panel__play { container-name: play; }
+@container play (aspect-ratio < 1.35) {
+  .gc-solitaire-panel__felt {
+    grid-template: minmax(0, 1fr) min(29%, 42cqw) / minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  #table {
+    grid-template: min(34%, 35cqw) minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 10px;
+  }
+  #bases {
+    order: -1;
+    grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr));
+    border: 0;
+    padding: 0;
+    gap: var(--gap);
+  }
+  #columns { padding: 0; }
+  #supply, #supply:has([data-pile="10"]:not([hidden])) {
+    order: 1;
+    border: 0;
+    border-top: 1px solid #ffffff55;
+    padding: 5px 0 0;
+    grid-template: auto minmax(0, 1fr) / repeat(4, minmax(0, 1fr));
+    grid-template-areas: "r r s s" "reserve waste pair stock";
+  }
+  #supply:not(:has([data-pile="10"]:not([hidden]))) { grid-template-areas: "r r s s" "reserve waste waste stock"; }
+  #supply [data-copy="reserve"] { justify-self: start; }
+  #supply [data-copy="stock"] { justify-self: end; }
+}
+@media (max-width: 700px) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(495px, 132vw, 690px); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body:not([data-gc-page-orientation="portrait"]) {
+    .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(300px, 54vw, 405px); }
+    #felt { --felt-inset: 6px; --gap: 4px; }
+    #table { grid-template: minmax(0, 1fr) / 30% minmax(0, 1fr); gap: 5px; }
+    #bases {
+      order: -1;
+      grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+      border: 0;
+      padding: 0;
+    }
+    #supply, #supply:has([data-pile="10"]:not([hidden])), #supply:not(:has([data-pile="10"]:not([hidden]))) {
+      order: 1;
+      width: 25cqw;
+      padding: 0;
+      border: 0;
+      grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+      grid-template-areas: "reserve pair" "waste stock";
+    }
+    #supply span[data-copy] { display: none; }
+  }
+}
