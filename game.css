@@ -118,8 +118,7 @@ body {
 #log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
 #log [aria-current] { background: var(--palette-wash); font-weight: bold; }
 
-.gc-solitaire-panel__play { container-name: play; }
-@container play (aspect-ratio < 1.35) {
+@container gc-solitaire-play (aspect-ratio < 1.35) {
   .gc-solitaire-panel__felt {
     grid-template: minmax(0, 1fr) min(29%, 42cqw) / minmax(0, 1fr);
     gap: 8px;
