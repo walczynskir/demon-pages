@@ -27,7 +27,7 @@ body {
   gap: var(--gap);
 }
 #table { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 18%; }
-#columns { grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); padding: 0 var(--gap); }
+#columns { --gc-column-edges: 12; grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); padding: 0 var(--gap); }
 #bases {
   grid-template: repeat(4, minmax(0, 1fr)) / minmax(0, 1fr);
   border-left: 1px solid #ffffff55;

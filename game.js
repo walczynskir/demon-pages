@@ -1,3 +1,4 @@
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js';
 import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js';
 import { mountGameHeader } from './vendor/games-chest-ui/game-header.js';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
@@ -181,6 +182,11 @@ felt.addEventListener('keydown', event => {
   }
 });
 
+const columnView = mountCardPileViewer({
+  id: 'column-view', labels, beforeOpen: () => stack.reset(),
+  restoreFocus: host => focusCard(hosts.indexOf(host)),
+});
+
 function draw() {
   const text = labels();
   const piles = game.piles;
@@ -210,6 +216,8 @@ function draw() {
     const visible = stock ? [] : (column ? pile : pile.slice(-1)).map(card);
     if (spread) visible.unshift(...Array(packet - 1).fill(null));
     GamesChestSolitaireLayout.renderPile(hosts[i], {
+      preview: column ? columnView : undefined,
+      previewFrom: 1,
       kind: column ? 'tableau' : foundation ? 'foundation' : stock ? 'stock' : 'waste',
       direction: spread ? 'right' : column ? 'down' : 'stack',
       cards: visible,

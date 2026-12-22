@@ -1,5 +1,5 @@
-const release = "0.6.0";
-const revision = "6f26bf4c8209d86498752ea0f7fe426e520eb7d822b015bbc33d0383100be0eb";
+const release = "0.7.0";
+const revision = "d9897dcc744f4799b32d74df2162195632c98fe06403b192b5df6a7159a02780";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
@@ -30,6 +30,8 @@ const files = [
   "vendor/games-chest-ui/card-backs.css",
   "vendor/games-chest-ui/card-motion.css",
   "vendor/games-chest-ui/card-motion.js",
+  "vendor/games-chest-ui/card-pile.css",
+  "vendor/games-chest-ui/card-pile.js",
   "vendor/games-chest-ui/card-stack.css",
   "vendor/games-chest-ui/card-stack.js",
   "vendor/games-chest-ui/classic-control-borders.css",

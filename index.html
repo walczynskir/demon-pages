@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="vendor/games-chest-ui/card-stack.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/card-motion.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/solitaire-layout.css">
+  <link rel="stylesheet" href="vendor/games-chest-ui/card-pile.css">
   <link rel="stylesheet" href="vendor/games-chest-ui/solitaire-panel.css">
   <link rel="stylesheet" href="game.css">
   <script defer src="vendor/games-chest-ui/playing-card.js"></script>
@@ -122,7 +123,7 @@
           </button>
         </div>
       </nav>
-      <section id="board" class="gc-solitaire-panel" data-gc-game-panel aria-label="Demon">
+      <section id="board" data-gc-compact-prompt class="gc-solitaire-panel" data-gc-game-panel aria-label="Demon">
         <div class="gc-solitaire-panel__progress">
           <span id="base-label" data-copy="bases"></span>
           <progress id="meter" aria-labelledby="base-label" max="52"></progress>
@@ -174,7 +175,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.6.0</span>
+    <span id="footer-version" translate="no">v0.7.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>
@@ -202,6 +203,7 @@
     <p data-copy="reserveHelp"></p>
     <p data-copy="stockHelp"></p>
     <p data-copy="inputHelp"></p>
+    <p data-copy="zoomHelp"></p>
     <p data-copy="undoHelp"></p>
     <p data-copy="resume"></p>
   </dialog>
