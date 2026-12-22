@@ -298,29 +298,37 @@ function restart() {
   game = newMatch();
   drawer.reset();
   commit();
+  showDeal();
+}
+
+function showDeal() {
+  motion.dealSolitaire({
+    stock: topCard(STOCK), reserve: topCard(RESERVE), reserveCount: game.piles[RESERVE].length,
+    groups: [byId('columns'), byId('bases')],
+  });
 }
 
 function commit() {
   stack.reset();
-  motion.cancel();
   selected = null;
   const result = outcome(game.piles);
   recordResult(result);
   save();
   render();
-  GameVictory(result === 'won', labels().win, felt);
+  GameVictory(false);
   return result;
 }
 
-async function animateMove(flights, mode, result) {
-  const piles = game.piles;
-  await motion.play(flights, mode);
-  // Let the last packet land. Undo or a new game replaces the piles.
-  if (result === 'lost' && game.piles === piles && !document.querySelector('dialog[open]')) {
-    byId('defeat-reason').textContent = labels().noJumps;
-    defeatWindow.render({ heading: labels().defeat, closeLabel: labels().close });
-    defeatWindow.open();
-  }
+function animateMove(flights, mode, result) {
+  motion.playSolitaire(flights, mode, {
+    result,
+    onWin: () => GameVictory(true, labels().win, felt),
+    onLoss() {
+      byId('defeat-reason').textContent = labels().noJumps;
+      defeatWindow.render({ heading: labels().defeat, closeLabel: labels().close });
+      defeatWindow.open();
+    },
+  });
 }
 
 function packetCards() {
@@ -424,6 +432,7 @@ function renderHelpText(element, text) {
 }
 
 function render() {
+  motion.cancel();
   const text = labels();
   root.lang = preferences.language;
   root.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
@@ -536,6 +545,8 @@ GamesChestWelcome.mount({
   getTitle: language => (copy[language] ?? copy.en).welcome,
   getContent: language => copy[language].rules,
 });
+
+if (saved.match?.id !== game.id) showDeal();
 
 // These classic scripts insert their panels before <main>, so start them after mountGamePage.
 const { pwaInstall, pwaUpdate } = byId('game-entry').dataset;
