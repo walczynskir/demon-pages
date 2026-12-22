@@ -7,7 +7,7 @@ import { migrateSave } from './migration.js';
 import { copy, languages } from './strings.js';
 import {
   suits, suit, rank, columns, bases, RESERVE, WASTE, PAIR, STOCK,
-  source, whole, baseRank, baseSuit, deal, move, targets, collected, outcome,
+  source, whole, baseRank, baseSuit, deal, move, accepts, targets, collected, outcome,
 } from './engine.js';
 import { newMatch, resume, act, navigate, snapshot, validId } from './session.js';
 import { mergeProgress, updateRewards } from './progress.js';
@@ -159,6 +159,7 @@ function focusCard(ref) {
 
 const stack = GamesChestCardStack.mount(felt, {
   key: i => i, motion,
+  canDrop: (from, to) => accepts(game.piles, from, to),
   onSelect(ref, target) {
     selected = ref;
     draw();

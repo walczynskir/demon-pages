@@ -19,6 +19,7 @@ globalThis.GamesChestCardStack = (() => {
       const active = selected != null && key(selected) === key(ref);
       bindings.set(button, { ref, value, selected, movable, count, legal });
       button.dataset.gcStackCard = '';
+      button.toggleAttribute('data-gc-stack-validated', !!canDrop);
       button.toggleAttribute('data-gc-stack-source', !!movable);
       button.setAttribute('aria-pressed', String(active));
       button.classList.toggle('selected', active);
@@ -145,13 +146,22 @@ globalThis.GamesChestCardStack = (() => {
     }
 
     // Resolve the final pointerup coordinates too, even without a last pointermove.
-    function position(g, event) {
+    function position(g, event, final = false) {
       const x = event.clientX;
       const y = event.clientY - Math.min(touchLift(g, event), event.clientY / 2);
       g.preview.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
       const direct = targetAt(x, event.clientY);
-      const accepts = button => button && !g.cards.includes(button) &&
-        (!canDrop || canDrop(g.entry.ref, bindings.get(button).ref));
+      const accepts = button => {
+        if (!button || g.cards.includes(button)) return false;
+        if (!canDrop) return true;
+        const entry = bindings.get(button);
+        // Sequence searches can explore thousands of intermediate positions.
+        // Reuse only within this drag and binding. Always recheck on release.
+        if (final || g.cards.length === 1) return canDrop(g.entry.ref, entry.ref);
+        const checks = g.checks ??= new Map();
+        if (!checks.has(entry)) checks.set(entry, canDrop(g.entry.ref, entry.ref));
+        return checks.get(entry);
+      };
       if (accepts(direct)) return direct;
       if (canDrop) {
         const visible = targetAt(x + g.centerX, y + g.centerY);
@@ -192,7 +202,7 @@ globalThis.GamesChestCardStack = (() => {
     function end(event) {
       const g = gesture;
       if (!g || g.id !== event.pointerId) return;
-      const target = g.preview && position(g, event);
+      const target = g.preview && position(g, event, true);
       const origins = motion && g.preview ? Array.from(g.preview.children, motion.capture) : null;
       cancel();
       if (target && control(g.button)) {

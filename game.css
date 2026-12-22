@@ -101,13 +101,13 @@ body {
   transform: translate(-50%, -50%);
   z-index: 1;
 }
-#felt .gc-solitaire-slot.legal, #felt .gc-solitaire-slot.selected, #felt .gc-solitaire-slot:focus-visible {
+#felt .gc-solitaire-slot:is(.legal, .selected, :focus-visible):not([data-gc-stack-over]) {
   outline: 3px solid #ffc428;
   outline-offset: -2px;
   box-shadow: 0 0 0 2px #332706;
 }
-#felt .gc-solitaire-slot.legal { outline-style: dashed; }
-#felt .gc-solitaire-slot:focus-visible { box-shadow: 0 0 0 2px #131c22, 0 0 0 4px white; }
+#felt .gc-solitaire-slot.legal:not([data-gc-stack-over]) { outline-style: dashed; }
+#felt .gc-solitaire-slot:focus-visible:not([data-gc-stack-over]) { box-shadow: 0 0 0 2px #131c22, 0 0 0 4px white; }
 #felt .gc-solitaire-slot.selected { transform: translateY(-2px); }
 .demon-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3%; padding: 6% 9%; }
 .demon-preview .gc-solitaire-pile { min-height: 100%; }

@@ -21,6 +21,15 @@ button[data-gc-stack-card][data-gc-stack-over] {
   box-shadow: 0 0 0 2px var(--palette-paper);
   outline-offset: -3px;
 }
+/* Only a validated drop gets the solid two-tone ring. */
+button[data-gc-stack-card][data-gc-stack-validated][data-gc-stack-over] {
+  outline: 3px solid #ffc428;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #332706;
+}
+@media (forced-colors: active) {
+  button[data-gc-stack-card][data-gc-stack-validated][data-gc-stack-over] { outline-color: Highlight; }
+}
 /* Keep the slot in place for hit testing and the return animation. */
 [data-gc-stack-lifted] { opacity: 0 !important; }
 .gc-stack-preview {
