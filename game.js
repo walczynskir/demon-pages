@@ -159,7 +159,7 @@ function focusCard(ref) {
 }
 
 const stack = GamesChestCardStack.mount(felt, {
-  key: i => i, motion,
+  key: i => i, motion, touchTarget: 'card',
   canDrop: (from, to) => accepts(game.piles, from, to),
   onSelect(ref, target) {
     selected = ref;
