@@ -74,23 +74,26 @@ export function move(piles, from, to) {
   return true;
 }
 
-// Look ahead through the remaining packets AND one complete, unshuffled
-// pass. With no plays, subsequent passes expose the very same cards.
 export function outcome(piles) {
   if (collected(piles) === 52) return 'won';
+  if (piles[STOCK].length) return null;
+  return hasPlayableMove(piles) ? null : 'lost';
+}
+
+// Check only at a fresh deal or the end of a pass. Without a play,
+// every full pass exposes the same cards in the same order.
+function hasPlayableMove(piles) {
   const productive = from => targets(piles, from).some(to =>
     !columns.includes(to) || piles[to].length || !columns.includes(source(from)) ||
     (from < 4 && piles[from].length > 1));
-  if (sources.some(productive)) return null;
+  if (sources.some(productive)) return true;
   const test = piles.map(pile => pile.slice());
-  for (let pass = 0; pass < 2; pass++) {
-    while (test[STOCK].length) {
-      turn(test);
-      if (targets(test, WASTE).length || targets(test, PAIR).length) return null;
-    }
+  if (!test[STOCK].length) turn(test);
+  while (test[STOCK].length) {
     turn(test);
+    if (targets(test, WASTE).length || targets(test, PAIR).length) return true;
   }
-  return 'lost';
+  return false;
 }
 
 export function shuffle() {
@@ -100,6 +103,6 @@ export function shuffle() {
       const j = Math.floor(Math.random() * (i + 1));
       [cards[i], cards[j]] = [cards[j], cards[i]];
     }
-  } while (outcome(deal(cards)));
+  } while (!hasPlayableMove(deal(cards)));
   return cards;
 }

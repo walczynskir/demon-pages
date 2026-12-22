@@ -309,7 +309,14 @@ function commit() {
   save();
   render();
   GameVictory(result === 'won', labels().win, felt);
-  if (result === 'lost') {
+  return result;
+}
+
+async function animateMove(flights, mode, result) {
+  const piles = game.piles;
+  await motion.play(flights, mode);
+  // Let the last packet land. Undo or a new game replaces the piles.
+  if (result === 'lost' && game.piles === piles && !document.querySelector('dialog[open]')) {
     byId('defeat-reason').textContent = labels().noJumps;
     defeatWindow.render({ heading: labels().defeat, closeLabel: labels().close });
     defeatWindow.open();
@@ -331,13 +338,13 @@ function transition(from, to, mode, origins) {
   if (turn) {
     const toStock = undo ? game.piles[STOCK].length > 0 : !game.piles[WASTE].length;
     const starts = toStock ? packetCards().reverse().map(motion.capture) : motion.capture(topCard(STOCK));
-    commit();
+    const result = commit();
     lastFocus = topCard(STOCK);
-    if (mode === 'move' && !defeat.open) focusCard(STOCK);
+    if (mode === 'move' && result !== 'lost') focusCard(STOCK);
     const flights = toStock
       ? starts.map(from => ({ from, to: topCard(STOCK), flip: true }))
       : packetCards().map(to => ({ from: starts, to, flip: true }));
-    motion.play(flights, !toStock && !undo ? 'deal' : mode);
+    animateMove(flights, !toStock && !undo ? 'deal' : mode, result);
     return;
   }
   const n = from >= 12 ? hosts[src].children.length : to >= 12 ? game.piles[dest].length : 1;
@@ -345,13 +352,13 @@ function transition(from, to, mode, origins) {
   const refill = !undo && columns.includes(src) && hosts[src].children.length === n && game.piles[src].length;
   const reserve = refill && motion.capture(topCard(RESERVE));
   const under = bases.includes(dest) ? motion.capture(topCard(dest)) : null;
-  commit();
+  const result = commit();
   lastFocus = topCard(dest);
-  if (mode === 'move' && !defeat.open) focusCard(dest);
+  if (mode === 'move' && result !== 'lost') focusCard(dest);
   const ends = Array.from(hosts[dest].children).slice(-n);
   const flights = ends.map((to, i) => ({ from: starts[i], to, under }));
   if (reserve) flights.push({ from: reserve, to: topCard(src) });
-  motion.play(flights, mode);
+  animateMove(flights, mode, result);
 }
 
 function play(from, to, origins) {
