@@ -31,7 +31,19 @@ button[data-gc-stack-card][data-gc-stack-validated][data-gc-stack-over] {
   button[data-gc-stack-card][data-gc-stack-validated][data-gc-stack-over] { outline-color: Highlight; }
 }
 /* Keep the slot in place for hit testing and the return animation. */
-[data-gc-stack-lifted] { opacity: 0 !important; }
+[data-gc-stack-lifted]:not(:has(> .gc-stack-under)),
+[data-gc-stack-lifted] > .gc-playing-card:not(.gc-stack-under) { opacity: 0 !important; }
+[data-gc-stack-lifted]:has(> .gc-stack-under) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+[data-gc-stack-lifted] > .gc-stack-under {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .gc-stack-preview {
   position: fixed;
   top: 0;

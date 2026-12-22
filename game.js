@@ -240,7 +240,12 @@ function draw() {
         const legal = top && possible.includes(i);
         const movable = !foundation && !empty;
         if (!top) button.setAttribute('aria-label', button.getAttribute('aria-label') + ' · ' + text.sequence + ' × ' + pile.length);
-        stack.bind(button, { ref, value: card?.id, selected, movable, count: top ? 1 : pile.length, legal });
+        // A spread packet already has its own backs. Never reveal a hidden
+        // reserve card or an earlier packet before the move is committed.
+        const stockBelow = (i === RESERVE || (i === WASTE && !spread)) && pile.length > 1
+          ? { count: pile.length - 1 }
+          : undefined;
+        stack.bind(button, { ref, value: card?.id, selected, movable, stockBelow, count: top ? 1 : pile.length, legal });
         if (legal) button.setAttribute('aria-label', button.getAttribute('aria-label') + ' · ' + text.land);
         if (!movable && !legal) button.tabIndex = -1;
       },

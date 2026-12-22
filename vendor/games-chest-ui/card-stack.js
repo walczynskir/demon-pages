@@ -15,9 +15,9 @@ globalThis.GamesChestCardStack = (() => {
       root.removeAttribute('data-gc-stack-tapping');
     }
 
-    function bind(button, { ref, value, selected, movable, count = 1, legal = false, showTargets = true }) {
+    function bind(button, { ref, value, selected, movable, count = 1, legal = false, showTargets = true, stockBelow }) {
       const active = selected != null && key(selected) === key(ref);
-      bindings.set(button, { ref, value, selected, movable, count, legal });
+      bindings.set(button, { ref, value, selected, movable, count, legal, stockBelow });
       button.dataset.gcStackCard = '';
       button.toggleAttribute('data-gc-stack-validated', !!canDrop);
       button.toggleAttribute('data-gc-stack-source', !!movable);
@@ -126,6 +126,17 @@ globalThis.GamesChestCardStack = (() => {
       g.preview = layer;
       clearTap();
       for (const source of g.cards) source.setAttribute('data-gc-stack-lifted', '');
+      // A collapsed pile has just one button. Keep its hit area and count,
+      // and render only the surface the game is allowed to expose.
+      const below = g.entry.stockBelow;
+      if (below?.count > 0) {
+        const face = GamesChestPlayingCard.face(below.card ?? {}, below.card ? 'solitaire' : 'back');
+        face.classList.add('gc-stack-under');
+        face.setAttribute('aria-hidden', 'true');
+        face.inert = true;
+        g.button.append(face);
+        g.under = face;
+      }
       (doc.fullscreenElement || doc.body).append(layer);
       return true;
     }
@@ -194,6 +205,7 @@ globalThis.GamesChestCardStack = (() => {
       if (!g?.preview) return;
       suppressClick = true;
       g.preview.remove();
+      g.under?.remove();
       g.target?.removeAttribute('data-gc-stack-over');
       for (const card of g.cards) card.removeAttribute('data-gc-stack-lifted');
       if (root.hasPointerCapture(g.id)) root.releasePointerCapture(g.id);
@@ -210,7 +222,9 @@ globalThis.GamesChestCardStack = (() => {
         if (!origins) return onMove(g.entry.ref, to);
         if (onMove(g.entry.ref, to, origins) !== false) return;
       }
-      if (origins) motion.play(origins.map((from, i) => ({ from, to: g.cards[i] })), 'return');
+      if (origins) motion.play(origins.map((from, i) => ({
+        from, to: g.cards[i], under: i === 0 && g.under ? { copy: g.under } : undefined
+      })), 'return');
     }
 
     const listen = (node, type, fn) => node.addEventListener(type, fn, { signal: events.signal, capture: true });
