@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "1.5.0",
-  "revision": "937426cc29368c32ba6d8e96ea8de0949044921e",
+  "version": "1.6.0",
+  "revision": "c7acff7d4e868a1a3fbd3c1e89cab4ca96b5d9a0",
   "game": "demon",
   "profile": "starter",
   "modules": [
@@ -121,9 +121,9 @@
     "card-motion.css": "fe069e25b9d1c1b6c703bb0e4f98c9adb48329c49fde55a06d85abcd2ba29ff9",
     "card-motion.js": "6adc5b831c2262213cc2a6e090117fd8a2300730d5acfcd54414d2079d7d2215",
     "card-stack.js": "85f590be87babad8cb17cdfc882466487ce20eb77dcfab862d20176bc278019e",
-    "card-stack.css": "2a76dd17d2bcc48d279d9637ac2637db6ac4623ed69d24f2b3d02e4a7014c479",
+    "card-stack.css": "db3940fd5a243996cd766722dab30f3073260c965923e5c33ae4c5ba0cb4c7d9",
     "solitaire-layout.js": "3f66f331a6f9d67edfed81c3b085823faa7a9ec4f2a14c044a7c8e47542bbfcc",
-    "solitaire-layout.css": "b5019a7215b7409d12ee20c46103ece6110d84747a033426b0852f3540133c32",
+    "solitaire-layout.css": "a54213e3cfda825f1a4abd03ae9fbd92084d580097dc9523e77e5cf5cb418db8",
     "solitaire-panel.css": "f46b29a1e4d3e693265af35cc6c0ed91d8bf90e7ae340b21b89cefbd6c065d58",
     "new-game-button.css": "031d5b17eeb4f46e212fdd7f12b2583d20eff5c14401313cdb37165b6df1f092",
     "new-game-button.js": "48167b9e62577e56c7b35f45e85b3afe72a17399b9cdba8c7ba8fc3a919176fd",
