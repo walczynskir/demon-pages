@@ -12,6 +12,7 @@ const text = {
   stock: 'Talon|Stock|Talon|Mazo|Pioche|Mazzo|Колода|المخزون|गड्डी|牌库',
   waste: 'Odkryte z talonu|Waste|Ablage|Descarte|Défausse|Scarti|Скид|المكشوف|खुले पत्ते|废牌堆',
   sequence: 'Cała kolumna|Whole column|Ganze Spalte|Columna entera|Colonne entière|Intera colonna|Увесь стовпець|العمود كله|पूरा स्तंभ|整列',
+  back: 'Zakryta karta|Face-down card|Verdeckte Karte|Carta boca abajo|Carte face cachée|Carta coperta|Закрита карта|ورقة مقلوبة|उलटा पत्ता|暗牌',
   draw: 'Odkryj z talonu|Draw from stock|Karten aufdecken|Robar del mazo|Piocher|Pesca|Відкрити карти|اسحب أوراقًا|पत्ते खोलें|翻牌',
   recycle: 'Odwróć talon|Turn the stock over|Talon umdrehen|Voltear el mazo|Retourner la pioche|Gira il mazzo|Перевернути колоду|اقلب المخزون|गड्डी पलटें|翻回牌库',
   choose: 'Wybierz kartę lub dotknij talonu.|Pick a card or tap the stock.|Wähle eine Karte oder tippe auf den Talon.|Elige una carta o toca el mazo.|Choisissez une carte ou touchez la pioche.|Scegli una carta o tocca il mazzo.|Виберіть карту або торкніться колоди.|اختر ورقة أو اضغط على المخزون.|पत्ता चुनें या गड्डी छुएँ।|选牌或点按牌库。',

@@ -221,7 +221,7 @@ function draw() {
       kind: column ? 'tableau' : foundation ? 'foundation' : stock ? 'stock' : 'waste',
       direction: spread ? 'right' : column ? 'down' : 'stack',
       cards: visible,
-      count: pile.length, label, redeal,
+      count: pile.length, label, backLabel: text.back, redeal,
       showCount: (stock || i === RESERVE) && !!pile.length,
       marker: foundation ? base + symbol : '',
       bind(button, { card, top, empty, index }) {
