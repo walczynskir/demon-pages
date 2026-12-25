@@ -1,9 +1,9 @@
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.18.3-1d8489ef9f27';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.18.3-1d8489ef9f27';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.18.3-1d8489ef9f27';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.18.3-1d8489ef9f27';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.18.3-1d8489ef9f27';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.18.3-1d8489ef9f27';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.20.0-b076ac91f34f';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.20.0-b076ac91f34f';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.20.0-b076ac91f34f';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.20.0-b076ac91f34f';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.20.0-b076ac91f34f';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.20.0-b076ac91f34f';
 import { migrateSave } from './migration.js';
 import { copy, languages } from './strings.js';
 import {
@@ -480,7 +480,11 @@ function render() {
   const next = themes().find(entry => !entry.available);
   renderProgress({
     language: preferences.language, primary: { kind: 'completed', count: stats.completed },
-    metrics: () => [[text.attempts, stats.completed], [text.wins, stats.wins], [text.losses, stats.losses]],
+    solitaire: () => ({
+      outcomes: Object.values(progress.results).map(result => result === 'won' ? 'win' : 'loss'),
+      lossLabel: text.losses,
+      extraMetrics: [[text.attempts, stats.completed]],
+    }),
     rewards: { total: scenicIds.length, unlocked: progress.unlocked.length,
       next: next && { name: next.label, ...next.reward, detail: next.reward.description } },
   });
