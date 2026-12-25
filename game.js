@@ -1,9 +1,10 @@
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.20.0-b076ac91f34f';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.20.0-b076ac91f34f';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.20.0-b076ac91f34f';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.20.0-b076ac91f34f';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.20.0-b076ac91f34f';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.20.0-b076ac91f34f';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.21.0-2dade9599996';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.21.0-2dade9599996';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.21.0-2dade9599996';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.21.0-2dade9599996';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.21.0-2dade9599996';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.21.0-2dade9599996';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.21.0-2dade9599996';
 import { migrateSave } from './migration.js';
 import { copy, languages } from './strings.js';
 import {
@@ -61,11 +62,21 @@ function recordResult(result) {
   stats = updateRewards(progress);
 }
 
+const clockStore = createClockStore(storageKey);
+const clock = mountSolitaireClock(board, {
+  language: preferences.language, saved: game.id === saved.match?.id ? saved.timing : null,
+  started: game.moves.length > 0, finished: Boolean(outcome(game.piles)),
+  onCheckpoint() {
+    try { clockStore.checkpoint(clock.snapshot()); } catch { saveFailed = true; }
+  },
+  onPauseChange() { stack.reset(); selected = null; render(); },
+});
+
 function save() {
   try {
     localStorage.setItem(storageKey + '.progress', JSON.stringify(progress));
     const match = snapshot(game);
-    localStorage.setItem(storageKey, JSON.stringify({ preferences, match }));
+    clockStore.write({ preferences, match }, clock.snapshot());
     saveFailed = false;
   } catch { saveFailed = true; }
 }
@@ -304,6 +315,7 @@ byId('play-again').addEventListener('click', () => {
 function restart() {
   recordResult('interrupted');
   game = newMatch();
+  clock.reset();
   drawer.reset();
   commit();
   showDeal();
@@ -320,6 +332,8 @@ function commit() {
   stack.reset();
   selected = null;
   const result = outcome(game.piles);
+  if (game.moves.length) clock.start();
+  if (result) clock.finish();
   recordResult(result);
   save();
   render();
@@ -378,6 +392,7 @@ function transition(from, to, mode, origins) {
 }
 
 function play(from, to, origins) {
+  if (clock.paused) return false;
   if (!act(game, from, to)) {
     byId('instructions').textContent = labels().invalid;
     return false;
@@ -388,6 +403,7 @@ function play(from, to, origins) {
 
 for (const [action, button] of Object.entries(buttons)) {
   button.addEventListener('click', () => {
+    if (clock.paused) return;
     const path = navigate(game, action);
     if (path) transition(...path, action);
   });
@@ -440,6 +456,7 @@ function renderHelpText(element, text) {
 }
 
 function render() {
+  clock.setLanguage(preferences.language);
   motion.cancel();
   const text = labels();
   root.lang = preferences.language;
@@ -495,7 +512,7 @@ function render() {
     button.querySelector('[data-gc-toolbar-label]').textContent = undoRedoText(key, preferences.language);
     button.setAttribute("aria-label", undoRedoText(key, preferences.language));
   }
-  renderUndoButtons(buttons, game.history, preferences.undo);
+  renderUndoButtons(buttons, game.history, preferences.undo, clock.paused);
   shelf.querySelector('[data-gc-history-close]').setAttribute('aria-label', text.close);
   drawer.update('moves', () => renderMoves());
   refreshHeader();
