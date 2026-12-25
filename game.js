@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.21.0-2dade9599996';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.21.0-2dade9599996';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.21.0-2dade9599996';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.21.0-2dade9599996';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.21.0-2dade9599996';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.21.0-2dade9599996';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.21.0-2dade9599996';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.21.1-decb4cdf9896';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.21.1-decb4cdf9896';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.21.1-decb4cdf9896';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.21.1-decb4cdf9896';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.21.1-decb4cdf9896';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.21.1-decb4cdf9896';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.21.1-decb4cdf9896';
 import { migrateSave } from './migration.js';
 import { copy, languages } from './strings.js';
 import {
@@ -207,7 +207,7 @@ function draw() {
   const base = indexName(faces[baseRank(piles) - 1]);
   byId('score').textContent = count + ' / 52';
   byId('meter').value = count;
-  byId('base-label').textContent = text.bases + ' · ' + base + ' ↑';
+  byId('base-rank').textContent = base + ' ↑';
   const prompt = selected != null ? (possible.length ? 'land' : 'blocked') :
     piles[PAIR].length ? 'pair' : piles[STOCK].length ? 'choose' : piles[WASTE].length ? 'again' : 'chooseCard';
   byId('instructions').textContent = text[result === 'won' ? 'win' : result === 'lost' ? 'noJumps' : prompt];
