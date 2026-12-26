@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.30.0-1edfd965221d';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.30.0-1edfd965221d';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.30.0-1edfd965221d';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.30.0-1edfd965221d';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.30.0-1edfd965221d';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.30.0-1edfd965221d';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.30.0-1edfd965221d';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.31.0-b7191fcdcd10';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.31.0-b7191fcdcd10';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.31.0-b7191fcdcd10';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.31.0-b7191fcdcd10';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.0-b7191fcdcd10';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.31.0-b7191fcdcd10';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.31.0-b7191fcdcd10';
 import { migrateSave } from './migration.js';
 import { copy, languages } from './strings.js';
 import {
