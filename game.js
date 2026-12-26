@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.22.0-f903801fd7fa';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.22.0-f903801fd7fa';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.22.0-f903801fd7fa';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.22.0-f903801fd7fa';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.22.0-f903801fd7fa';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.22.0-f903801fd7fa';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.22.0-f903801fd7fa';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.27.1-267c01a4ce05';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.27.1-267c01a4ce05';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.27.1-267c01a4ce05';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.27.1-267c01a4ce05';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.27.1-267c01a4ce05';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.27.1-267c01a4ce05';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.27.1-267c01a4ce05';
 import { migrateSave } from './migration.js';
 import { copy, languages } from './strings.js';
 import {
@@ -367,13 +367,17 @@ function transition(from, to, mode, origins) {
   const src = source(from), dest = source(to);
   if (turn) {
     const toStock = undo ? game.piles[STOCK].length > 0 : !game.piles[WASTE].length;
+    // Match from the exposed end when the last packet is shorter.
+    const previous = toStock ? [] : packetCards().filter(node => node.querySelector('.gc-playing-card')).map(motion.capture);
     const starts = toStock ? packetCards().reverse().map(motion.capture) : motion.capture(topCard(STOCK));
     const result = commit();
     lastFocus = topCard(STOCK);
     if (mode === 'move' && result !== 'lost') focusCard(STOCK);
     const flights = toStock
       ? starts.map(from => ({ from, to: topCard(STOCK), flip: true }))
-      : packetCards().map(to => ({ from: starts, to, flip: true }));
+      : packetCards().map((to, i, packet) => ({
+          from: starts, to, flip: true, under: previous[previous.length - packet.length + i],
+        }));
     animateMove(flights, !toStock && !undo ? 'deal' : mode, result);
     return;
   }
