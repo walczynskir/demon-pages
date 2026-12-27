@@ -1,5 +1,5 @@
-const release = "0.14.1";
-const revision = "9f10f3a04b490447c563e59bf48db99e2888fb7e35f480cd772f793360ad1647";
+const release = "0.15.0";
+const revision = "f407fccf28f7fbff79d37804bdca7b445ea534e680149b6ecb3648b81f423f46";
 const files = [
   "UI-NOTICES.md",
   "credits.html",
@@ -113,6 +113,7 @@ const files = [
   "vendor/games-chest-ui/progress-overview.css",
   "vendor/games-chest-ui/progress-overview.js",
   "vendor/games-chest-ui/progress-summary.css",
+  "vendor/games-chest-ui/pwa-identity.js",
   "vendor/games-chest-ui/pwa-manifest.js",
   "vendor/games-chest-ui/settings-gear.svg",
   "vendor/games-chest-ui/shared-footer.css",

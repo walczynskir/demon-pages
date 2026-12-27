@@ -1,10 +1,10 @@
-import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.31.1-495343508075';
-import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.31.1-495343508075';
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.31.1-495343508075';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.31.1-495343508075';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.1-495343508075';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.31.1-495343508075';
-import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.31.1-495343508075';
+import { createClockStore, mountSolitaireClock } from './vendor/games-chest-ui/game-clock.js?v=1.33.0-04e9f628b899';
+import { mountCardPileViewer } from './vendor/games-chest-ui/card-pile.js?v=1.33.0-04e9f628b899';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.33.0-04e9f628b899';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.33.0-04e9f628b899';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.33.0-04e9f628b899';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.33.0-04e9f628b899';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.33.0-04e9f628b899';
 import { migrateSave } from './migration.js';
 import { copy, languages } from './strings.js';
 import {
@@ -291,12 +291,21 @@ const updateTheme = gallery.mountTrigger(byId('theme'), {
 });
 
 const reset = byId('new-game-dialog');
-const openReset = GamesChestNewGameDialog.mount(reset, { sharedWindow: true });
-const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
-  startId: 'new-game', dialog: reset,
-  onStart: opener => pending() ? openReset({ opener }) : restart(),
+const dealDialog = GamesChestNewGameDialog.mountSolitaire(reset, {
+  pending,
+  onDeal(action) {
+    restart(action === 'replay');
+  },
 });
-reset.addEventListener('close', () => { if (reset.returnValue === 'restart') restart(); });
+const updateNewGame = GamesChestNewGame.mount(byId('new-game-controls'), {
+  startId: 'new-game', optionsId: 'new-game-options', dialog: reset,
+  onOptions: dealDialog.onOptions,
+  onStart: dealDialog.onStart,
+});
+reset.addEventListener('close', () => {
+  // Rotation can hide the opener while the dialog is open.
+  if (toolbar.inert) GamesChestToolbar.focus(byId('new-game'));
+});
 const refreshToolbar = GamesChestToolbar.mount(toolbar);
 
 const defeat = byId('defeat');
@@ -312,9 +321,31 @@ byId('play-again').addEventListener('click', () => {
   restart();
 });
 
-function restart() {
-  recordResult('interrupted');
-  game = newMatch();
+function restart(repeat = false) {
+  const next = repeat ? GamesChestNewGameDialog.replayMatch(game, resume) : newMatch();
+  const nextPreferences = preferences;
+  const nextProgress = structuredClone(progress);
+  if (pending()) nextProgress.results[game.id] = 'interrupted';
+  const progressKey = storageKey + '.progress';
+  try {
+    const previous = localStorage.getItem(progressKey);
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(nextProgress));
+      clockStore.write({ preferences: nextPreferences, match: snapshot(next) }, null);
+    } catch (error) {
+      if (previous === null) localStorage.removeItem(progressKey);
+      else localStorage.setItem(progressKey, previous);
+      throw error;
+    }
+  } catch {
+    saveFailed = true;
+    render();
+    return;
+  }
+  game = next;
+  preferences = nextPreferences;
+  progress = nextProgress;
+  stats = updateRewards(progress);
   clock.reset();
   drawer.reset();
   commit();
@@ -495,7 +526,7 @@ function render() {
   byId('fullscreen').querySelector('[data-gc-toolbar-label]').textContent = fullscreen ? text.exitFullscreen : text.fullscreen;
   updateTheme(gallery.catalogue.name(preferences.theme, preferences.language), text.theme);
   byId('theme').querySelector('.gc-theme-swatch').dataset.gcPalette = preferences.theme;
-  updateNewGame({ label: text.newGame, confirmStart: pending() });
+  updateNewGame({ label: text.newGame, optionsLabel: GamesChestNewGameDialog.replayLabel(preferences.language), confirmStart: pending() });
   renderHelp({ heading: text.help, closeLabel: text.close });
   const next = themes().find(entry => !entry.available);
   renderProgress({
